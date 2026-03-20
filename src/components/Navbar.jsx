@@ -1,52 +1,83 @@
-import { AppBar, Toolbar, Typography, Button, Container, Box, useScrollTrigger } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
-import { useContext } from 'react';
-import { AuthContext } from '../context/AuthContext';
+import React from 'react';
+import { AppBar, Toolbar, Typography, Button, Stack, Box, Container, Avatar } from '@mui/material';
+import { LocalShipping, Dashboard, Route, ExitToApp } from '@mui/icons-material';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
-  const { user, logout } = useContext(AuthContext);
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
-  
-  // This hook makes the navbar background change on scroll
-  const trigger = useScrollTrigger({ disableHysteresis: true, threshold: 50 });
+  const location = useLocation();
+
+  // Hide Navbar completely on Login and Register pages
+  const isAuthPage = ['/login', '/register'].includes(location.pathname);
+  if (isAuthPage) return null;
 
   return (
     <AppBar 
-      position="sticky" 
-      elevation={trigger ? 4 : 0} 
+      position="fixed" 
+      elevation={0} 
       sx={{ 
-        bgcolor: trigger ? 'rgba(255, 255, 255, 0.8)' : 'transparent',
-        backdropFilter: 'blur(10px)',
-        color: 'black',
-        transition: '0.3s all ease-in-out'
+        bgcolor: '#ffffff', 
+        borderBottom: '1px solid #e0e0e0',
+        zIndex: (theme) => theme.zIndex.drawer + 1 
       }}
     >
-      <Container maxWidth="lg">
-        <Toolbar sx={{ py: 1 }}>
-          <Typography 
-            variant="h5" 
-            onClick={() => navigate('/')}
-            sx={{ flexGrow: 1, fontWeight: 900, color: '#2e7d32', cursor: 'pointer', letterSpacing: -1 }}
-          >
-            SMART<span style={{ color: '#1a202c' }}>WASH</span>
-          </Typography>
+      <Container maxWidth="xl">
+        <Toolbar sx={{ justifyContent: 'space-between', px: '0 !important' }}>
           
-          <Box sx={{ display: 'flex', gap: 2 }}>
-            {!user ? (
-              <>
-                <Button color="inherit" onClick={() => navigate('/login')} sx={{ fontWeight: 600 }}>Login</Button>
-                <Button 
-                  variant="contained" 
-                  onClick={() => navigate('/register')}
-                  sx={{ bgcolor: '#1a202c', borderRadius: '8px', px: 3, '&:hover': { bgcolor: '#2d3748' } }}
-                >
-                  Sign Up
-                </Button>
-              </>
-            ) : (
-              <Button variant="outlined" color="error" onClick={logout}>Logout</Button>
+          {/* LOGO */}
+          <Stack direction="row" spacing={2} alignItems="center" sx={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
+            <Box sx={{ 
+              p: 1, 
+              bgcolor: user?.role === 'ADMIN' ? '#1b2559' : '#1a73e8', 
+              borderRadius: 2, 
+              display: 'flex' 
+            }}>
+              <LocalShipping sx={{ color: 'white' }} />
+            </Box>
+            <Typography variant="h6" fontWeight="800" sx={{ color: '#1b2559', letterSpacing: '-0.5px' }}>
+              SMART WASTE {user?.role || 'PRO'}
+            </Typography>
+          </Stack>
+
+          {/* NAV LINKS */}
+          <Stack direction="row" spacing={1} alignItems="center">
+            {user?.role === 'ADMIN' && (
+              <Button startIcon={<Dashboard />} onClick={() => navigate('/admin')} sx={{ color: '#1b2559', fontWeight: 'bold' }}>
+                Admin Panel
+              </Button>
             )}
-          </Box>
+
+            {user?.role === 'DRIVER' && (
+              <Button startIcon={<Route />} onClick={() => navigate('/driver')} sx={{ color: '#1a73e8', fontWeight: 'bold' }}>
+                My Route
+              </Button>
+            )}
+
+            {user ? (
+              <Stack direction="row" spacing={2} alignItems="center" sx={{ ml: 2 }}>
+                <Box sx={{ display: { xs: 'none', sm: 'block' }, textAlign: 'right' }}>
+                  <Typography variant="body2" fontWeight="bold" color="#1b2559">{user.username}</Typography>
+                  <Typography variant="caption" color="textSecondary">{user.role}</Typography>
+                </Box>
+                <Button 
+                  onClick={logout}
+                  variant="contained" 
+                  color="error" 
+                  size="small"
+                  startIcon={<ExitToApp />}
+                  sx={{ borderRadius: 2, textTransform: 'none' }}
+                >
+                  Logout
+                </Button>
+              </Stack>
+            ) : (
+              <Button variant="outlined" onClick={() => navigate('/login')} sx={{ borderRadius: 2 }}>
+                Login
+              </Button>
+            )}
+          </Stack>
         </Toolbar>
       </Container>
     </AppBar>

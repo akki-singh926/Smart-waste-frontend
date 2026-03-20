@@ -1,5 +1,6 @@
-import { createContext, useState, useEffect } from 'react';
+import React, { createContext, useState, useEffect, useContext } from 'react'; // Added useContext
 import { useNavigate } from 'react-router-dom';
+import { jwtDecode } from 'jwt-decode';
 
 export const AuthContext = createContext();
 
@@ -10,18 +11,44 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const token = localStorage.getItem('token');
-    const role = localStorage.getItem('role');
-    if (token && role) {
-      setUser({ token, role });
+    if (token) {
+      try {
+        const decoded = jwtDecode(token);
+        const currentTime = Date.now() / 1000;
+        if (decoded.exp < currentTime) {
+          logout();
+        } else {
+          // Note: added username from decoded token if available
+          setUser({ token, role: decoded.role, username: decoded.sub || 'User' });
+        }
+      } catch (error) {
+        console.error("Invalid token found");
+        localStorage.clear();
+      }
     }
     setLoading(false);
   }, []);
 
-  const login = (token, role) => {
-    localStorage.setItem('token', token);
-    localStorage.setItem('role', role);
-    setUser({ token, role });
-    role === 'ADMIN' ? navigate('/admin') : navigate('/driver');
+  const login = (token) => {
+    try {
+      const decoded = jwtDecode(token);
+      const role = decoded.role;
+      const username = decoded.sub || 'User';
+
+      localStorage.setItem('token', token);
+      localStorage.setItem('role', role);
+
+      setUser({ token, role, username });
+
+      if (role === 'ADMIN') {
+        navigate('/admin');
+      } else {
+        navigate('/driver');
+      }
+    } catch (error) {
+      console.error("Error decoding token during login:", error);
+      alert("Login failed: Invalid token structure.");
+    }
   };
 
   const logout = () => {
@@ -35,4 +62,13 @@ export const AuthProvider = ({ children }) => {
       {!loading && children}
     </AuthContext.Provider>
   );
+};
+
+// This helper hook now has access to useContext
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
 };

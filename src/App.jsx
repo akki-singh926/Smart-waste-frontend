@@ -7,30 +7,39 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import AdminDashboard from './pages/AdminDashboard';
 import DriverDashboard from './pages/DriverDashboard';
+import { Box, Toolbar } from '@mui/material';
 
 function App() {
   return (
     <AuthProvider>
-      <Navbar />
-      <Routes>
-        {/* Public Routes */}
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+      <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+        <Navbar />
         
-        {/* Protected Admin Routes */}
-        <Route element={<ProtectedRoute allowedRole="ADMIN" />}>
-          <Route path="/admin" element={<AdminDashboard />} />
-        </Route>
+        {/* The Toolbar here acts as a "spacer" because the Navbar is fixed */}
+        <Toolbar /> 
 
-        {/* Protected Driver Routes */}
-        <Route element={<ProtectedRoute allowedRole="DRIVER" />}>
-          <Route path="/driver" element={<DriverDashboard />} />
-        </Route>
+        <Box component="main" sx={{ flexGrow: 1 }}>
+          <Routes>
+            {/* Public Routes */}
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            
+            {/* Protected Admin Routes */}
+            <Route element={<ProtectedRoute allowedRole="ADMIN" />}>
+              <Route path="/admin" element={<AdminDashboard />} />
+            </Route>
 
-        {/* Fallback */}
-        <Route path="*" element={<Navigate to="/" />} />
-      </Routes>
+            {/* Protected Driver Routes */}
+            <Route element={<ProtectedRoute allowedRole="DRIVER" />}>
+              <Route path="/driver" element={<DriverDashboard />} />
+            </Route>
+
+            {/* Fallback */}
+            <Route path="*" element={<Navigate to="/" />} />
+          </Routes>
+        </Box>
+      </Box>
     </AuthProvider>
   );
 }
