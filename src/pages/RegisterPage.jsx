@@ -9,7 +9,7 @@ import api from '../services/api';
 
 const RegisterPage = () => {
   const [formData, setFormData] = useState({ 
-    username: '', 
+    name: '', 
     email: '', 
     password: '', 
     role: 'DRIVER' 
@@ -88,7 +88,7 @@ const RegisterPage = () => {
                 variant="outlined"
                 fullWidth
                 required
-                onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 InputProps={{
                   startAdornment: <InputAdornment position="start"><Badge color="action" /></InputAdornment>,
                 }}
